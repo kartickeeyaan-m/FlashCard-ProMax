@@ -55,3 +55,8 @@ nav{gap:18px;white-space:nowrap}
 @keyframes demo-highlight{0%,100%{border-color:#394b3a;box-shadow:0 30px 90px #0007}35%,65%{border-color:var(--lime);box-shadow:0 0 0 4px #b7ed5855,0 0 36px #b7ed5855,0 30px 90px #0007}}
 .demo-window.highlight{animation:demo-highlight 1.8s ease-in-out}
 @media(prefers-reduced-motion:reduce){.demo-window.highlight{border-color:var(--lime);box-shadow:0 0 0 4px #b7ed5855,0 0 36px #b7ed5855,0 30px 90px #0007}}
+
+.showcase-section{padding-block:76px}
+.showcase-section .section-intro{margin-inline:auto;text-align:center}
+.showcase-video{display:block;width:min(100%,1000px);height:auto;aspect-ratio:16/9;object-fit:contain;margin-inline:auto;border-radius:16px}
+@media(max-width:720px){.showcase-section{padding-block:54px}}
