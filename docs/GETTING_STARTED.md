@@ -7,7 +7,7 @@ Existing private-edition users: export an Android-compatible ZIP backup first. D
 
 ## Windows
 1. Install Node.js 24 or later from https://nodejs.org/.
-2. Extract the desktop release ZIP. Run `start-windows.bat` for local study or `start-lan-windows.bat` to enable optional phone sync.
+2. Extract the desktop release ZIP. Run start-windows.bat for local study or start-lan-windows.bat to enable optional phone sync.
 3. Open http://127.0.0.1:8765 in Chrome or Edge. Keep the server terminal running during use.
 4. On upgrades, export a backup, stop the server, preserve the existing data directory, and refresh the browser after relaunch.
 
