@@ -6,10 +6,14 @@ Download the signed APK from the project's GitHub Releases once a verified publi
 Existing private-edition users: export an Android-compatible ZIP backup first. Do not uninstall your working app. A different Android application ID installs separately; restore your backup in the new app and verify deck counts, tags, images and progress before deleting anything. Pair again if necessary.
 
 ## Windows
-1. Install Node.js 24 or later from https://nodejs.org/.
-2. Extract the desktop release ZIP. Run `start-windows.bat` for local study or `start-lan-windows.bat` to enable optional phone sync.
-3. Open http://127.0.0.1:8765 in Chrome or Edge. Keep the server terminal running during use.
-4. On upgrades, export a backup, stop the server, preserve the existing data directory, and refresh the browser after relaunch.
+
+1. Download the Windows setup EXE and SHA-256 checksum from the official GitHub release. Verify the checksum before running the installer.
+2. Run the setup EXE and follow the installation prompts.
+3. Open FlashCard ProMax from the desktop shortcut or Start menu. It starts the local service and opens your study dashboard in Chrome or Edge app mode. You don’t need to install Node.js or run commands in a terminal.
+
+Before installing an update, export a backup of your flashcards.
+
+> The preview installer is currently unsigned. Download it only from the official GitHub release and verify its checksum.
 
 ## Import
 Use a two-column UTF-8 CSV or tab-separated file (front, back), or a header with optional media:
