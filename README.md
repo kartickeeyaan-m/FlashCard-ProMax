@@ -34,7 +34,7 @@ FlashCard ProMax combines custom flashcards, spaced review, language practice an
 <table>
   <tr>
     <td width="35%" align="center"><img src="docs/screenshots/android-japanese-writing.webp" width="255" alt="Android writing practice with romaji and kana preview" /></td>
-    <td width="65%" align="center"><img src="docs/screenshots/desktop-study.webp" width="650" alt="Desktop flashcard study with Japanese prompt" /><br /><br /><img src="docs/screenshots/desktop-feedback.webp" width="650" alt="Desktop answer feedback and image flashcard" /></td>
+    <td width="65%" align="center"><img src="docs/screenshots/desktop-study.webp" width="650" alt="Desktop flashcard study with Japanese prompt" /><br /><br /><img src="docs/screenshots/desktop-feedback.png" width="650" alt="Desktop answer feedback and image flashcard" /></td>
   </tr>
   <tr>
     <td align="center"><strong>Android</strong><br />Japanese writing practice</td>
