@@ -42,7 +42,12 @@ FlashCard ProMax combines custom flashcards, spaced review, language practice an
   </tr>
 </table>
 
-Screenshots from earlier development builds of FlashCard ProMax; the installed version may look slightly different.
+## 🎬 Project Demonstration
+
+Experience FlashCard ProMax in action on Android
+and Windows.
+
+docs/assets/showcase.mp4
 
 ## Features
 
