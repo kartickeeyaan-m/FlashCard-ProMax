@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="FlashCard ProMax — Multilingual flashcards for Android and Windows, with 71 built-in desktop languages, private study, and specialized Japanese tools.">
+<title>FlashCard ProMax — Learn any language, your way</title>
+<link rel="icon" href="./assets/logo.webp"><link rel="stylesheet" href="./style.css">
+<script src="./release-config.js" defer></script><script src="./languages.js" defer></script><script src="./app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header"><div class="nav-wrap">
+<a href="#home" class="brand"><img src="./assets/logo.webp" alt="" width="40" height="40"><span>FlashCard <b>ProMax</b></span></a>
+<nav aria-label="Main navigation"><a href="#features">Features</a><a href="#languages">Languages</a><a href="#japanese">Japanese tools</a><a href="#downloads">Download</a><a href="#faq">FAQ</a></nav>
+<a class="button nav-cta" href="#downloads">Get FlashCard ProMax</a>
+</div></header>
+<main id="main">
+<section id="home" class="hero container">
+<div class="hero-content">
+<p class="eyebrow"><span class="dot"></span> FREE · OPEN SOURCE · MULTILINGUAL</p>
+<h1>Learn any<br>language.<br><em>Your way.</em></h1>
+<p class="lead">Build your own flashcards in 71 built-in desktop languages, with listening, speaking and typing practice. A private learning workspace for your phone and laptop, with extra tools for Japanese.</p>
+<div class="actions"><a class="button primary" href="#downloads">Get the app</a><button class="button secondary" type="button" id="tryFlashcard">Try a flashcard</button></div>
+<div class="platforms"><span>Android + Windows</span><span>101 regional options</span><span>Private LAN sync</span></div>
+</div>
+<div class="hero-visual" id="demo">
+<div class="demo-window">
+<div class="window-header"><div class="window-brand"><img src="./assets/logo.webp" alt="" width="24" height="24">FlashCard ProMax</div><span class="window-label">Interactive demo</span></div>
+<div class="demo-content">
+<div class="demo-top"><div><p class="small-label">MULTILINGUAL FLASHCARDS</p><h2>Everyday words</h2></div><span id="counter" class="count">1 / 3</span></div>
+<div class="demo-language"><label for="demoLanguage">Try a language</label><select id="demoLanguage"><option value="es">Spanish</option><option value="ja">Japanese</option><option value="ta">Tamil</option><option value="te">Telugu</option><option value="fr">French</option><option value="de">German</option><option value="ko">Korean</option></select></div>
+<div class="progress-track" role="progressbar" id="demoProgress" aria-label="Demo progress" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><div id="progressFill"></div></div>
+<button class="demo-card" id="flip" type="button" aria-label="Reveal English meaning">
+<span id="cardLabel" class="card-label">SPANISH</span><span id="word" class="word" lang="es">gato</span><span id="reading" class="reading">Tap to reveal</span>
+</button>
+<div class="demo-bottom"><div class="sample-caption" id="demoStatus" aria-live="polite">Think of the meaning, then reveal.</div><button class="button reveal" type="button" id="reveal">Reveal answer</button></div>
+<div class="grades" id="grades" hidden><button data-grade="Again" class="again">Again</button><button data-grade="Hard" class="hard">Hard</button><button data-grade="Good" class="good">Good</button><button data-grade="Easy" class="easy">Easy</button></div>
+</div></div>
+<div class="visual-footer"><span><i></i> Local study. Your cards stay yours.</span><span>Sample cards only</span></div>
+</div>
+</section>
+<div class="trust-strip"><div class="container trust-inner"><span><strong>No account</strong> required</span><span><strong>Custom decks</strong> unlimited by design</span><span><strong>71 languages</strong> in desktop selector</span><span><strong>MIT licensed</strong> project</span></div></div>
+<section class="section container" id="features">
+<div class="section-intro"><p class="eyebrow">YOUR LEARNING TOOLKIT</p><h2>Everything you need to<br> build a study habit.</h2><p>Choose the content, the practice mode and the pace. FlashCard ProMax gives you control over the way you learn.</p></div>
+<div class="feature-grid">
+<article class="feature"><div class="feature-icon">▤</div><h3>Make it yours</h3><p>Create custom decks, paste vocabulary or import CSV and TSV files. Add images to either side of a card.</p><div class="mini deck-mini"><span>Bonjour</span><span>Hello</span><small>Front &amp; back</small></div></article>
+<article class="feature"><div class="feature-icon">◉</div><h3>Listen, speak, type</h3><p>Hear words, practice speaking and type your answer. Choose a language for each side independently.</p><div class="mini chips"><span>Listen</span><span>Speak</span><span>Type</span></div></article>
+<article class="feature"><div class="feature-icon">↺</div><h3>Remember for longer</h3><p>Grade your recall with Again, Hard, Good or Easy. Revisit difficult cards and reset progress whenever you want.</p><div class="mini rating-mini"><span>Again</span><span>Hard</span><span>Good</span><span>Easy</span></div></article>
+<article class="feature"><div class="feature-icon">#</div><h3>Study by tag</h3><p>Group related decks by language, topic, proficiency level or exam revision, then practice them together.</p><div class="mini chips"><span># Spanish</span><span># Vocabulary</span></div></article>
+<article class="feature"><div class="feature-icon">⇄</div><h3>Learn both ways</h3><p>Study front to back, reverse the direction, practice both directions or shuffle a deck.</p><div class="mini chips"><span>Normal</span><span>Inverse</span><span>Both</span></div></article>
+<article class="feature"><div class="feature-icon">▣</div><h3>Private by design</h3><p>Keep decks on your devices. Back up your library and pair your Android and desktop over a trusted local network.</p><div class="mini chips"><span>Local library</span><span>Paired sync</span></div></article>
+</div></section>
+<section class="language-directory-section" id="languages"><div class="container">
+<div class="section-intro language-intro"><div><p class="eyebrow">SUPPORTED LANGUAGES</p><h2>71 languages.<br>One place to learn.</h2><p>Learn the languages that matter to you. Choose the front and back language independently, or create flashcards for any subject.</p></div><div class="language-stats"><div><strong>71</strong><span>Built-in desktop languages</span></div><div><strong>101</strong><span>Desktop locale options</span></div></div></div>
+<div class="language-directory">
+<div class="directory-toolbar"><div class="search-box"><label for="languageSearch">Search supported languages</label><div class="search-row"><input id="languageSearch" type="search" placeholder="Search Tamil, Spanish, en-GB…" autocomplete="off"><button type="button" id="clearSearch" class="button secondary" hidden>Clear</button></div></div><div class="directory-filter"><label for="languageFilter">Platform list</label><select id="languageFilter"><option value="all">Desktop — all 71</option><option value="android">Android — common fallback (32)</option></select></div></div>
+<p class="directory-count" id="languageCount" aria-live="polite">71 languages</p>
+<div id="languageResults" class="language-results" tabindex="0" aria-label="Supported language results"><noscript>Enable JavaScript to search the full built-in language list.</noscript></div>
+<p class="fine directory-note"><strong>What support means:</strong> The desktop app includes these 101 locale choices across 71 languages, plus additional installed browser voices. Android lists languages reported by its installed text-to-speech engine, with a common fallback list during initialization or when no engine is detected. Listen and Speak availability depends on the operating system, browser, speech engine and language packs. Text flashcards are not restricted to this list.</p>
+</div>
+</div></section>
+<section class="japanese-section" id="japanese"><div class="container japanese-grid">
+<div class="japanese-copy"><p class="eyebrow">ADDITIONAL JAPANESE TOOLS</p><h2>Extra power for<br>Japanese learners.</h2><p>Every language gets the core flashcard features. Japanese also gets specialized tools: use your English keyboard to type romaji, practice hiragana, katakana and kanji, and choose reading or strict-script matching.</p><ul class="check-list"><li>Instant romaji-to-hiragana and katakana conversion</li><li>Kanji candidate suggestions</li><li>Reading matching across Japanese scripts</li><li>Strict-script writing practice</li><li>Speech-to-text reading comparison across scripts</li></ul><p class="fine">Speech and audio availability depends on your device or browser. Reading matching is not a pronunciation score.</p></div>
+<div class="language-demo"><div class="panel-heading"><div><p class="small-label">SAMPLE WRITING PRACTICE</p><h3>One reading, three scripts.</h3></div><span class="jp-mark" lang="ja">あ</span></div><div class="script-tabs" role="group" aria-label="Choose a Japanese script"><button data-script="hiragana" aria-pressed="true">Hiragana</button><button data-script="katakana" aria-pressed="false">Katakana</button><button data-script="kanji" aria-pressed="false">Kanji</button></div><label for="romaji">Romaji example</label><select id="romaji"><option value="neko">neko — cat</option><option value="nihon">nihon — Japan</option><option value="sakura">sakura — cherry blossom</option></select><div class="converted-example"><span id="scriptOutput" lang="ja">ねこ</span><span id="scriptName">Hiragana</span></div><p class="fine">Illustrative examples. The installed app offers live typing and candidate matching.</p></div>
+</div></section>
+<section class="section container device-section"><div class="section-intro"><p class="eyebrow">ONE PERSONAL LIBRARY</p><h2>Study wherever you are.</h2><p>Make changes on your Android phone or your laptop. Pair them over the same trusted network and keep your library in step.</p></div><div class="sync-illustration"><div class="device phone"><div class="device-title">Android</div><div class="device-inner"><span>My decks</span><strong>Hola!</strong><span>Spanish vocabulary</span><div class="device-line"></div></div></div><div class="sync-middle"><span class="sync-symbol">⇄</span><strong>Paired LAN sync</strong><small>Same trusted network</small></div><div class="device computer"><div class="device-title">Desktop</div><div class="device-inner"><span>My library</span><div class="desktop-mini"><div><strong>Spanish</strong><small>Vocabulary</small></div><div><strong>Japanese</strong><small>Reading</small></div></div><div class="device-line"></div></div></div></div><p class="center fine">No public deck publishing. No mandatory account. Optional speech services and linked media may use the internet.</p></section>
+<section class="download-section" id="downloads"><div class="container"><div class="section-intro"><p class="eyebrow">DOWNLOAD</p><h2>Start learning your way.</h2><p>Free, open-source software. Choose the version for your device.</p></div><div class="release-notice" id="releaseNotice" role="status"><span class="dot"></span><span>Release candidate · GitHub downloads will become available after publication.</span></div>
+<div class="download-grid">
+<article class="download-card"><div class="download-top"><span class="feature-icon">▯</span><span class="version">v1.0.0</span></div><h3>Android</h3><p>Native Android app. Learn on the go.</p><div class="file-meta"><span>APK · 87.6 MB</span><span>Android 10+</span></div><a class="button primary download-link" data-release="android" aria-disabled="true">Download APK</a><details><summary>How to install</summary><ol><li>Download the signed APK from the official GitHub release.</li><li>Allow installation from your chosen browser/file manager if prompted.</li><li>Open the app. Back up existing decks before migrating from an older app ID.</li></ol></details></article>
+<article class="download-card"><div class="download-top"><span class="feature-icon">▰</span><span class="version">v1.0.2</span></div><h3>Windows desktop</h3><p>Your learning workspace on a laptop or PC.</p><div class="file-meta"><span>EXE · 46.4 MB</span><span>Windows 10/11 x64 · bundled runtime</span></div><a class="button primary download-link" data-release="desktop" aria-disabled="true">Download Windows installer</a><details><summary>How to install</summary><ol><li>Download the setup EXE from the official release and verify the SHA-256 checksum.</li><li>Run setup and open FlashCard ProMax from your desktop or Start menu.</li><li>The local service starts automatically and opens your study dashboard in Chrome or Edge app mode. No separate Node.js installation or terminal.</li></ol></details></article>
+<article class="download-card"><div class="download-top"><span class="feature-icon">⌘</span><span class="version">MIT</span></div><h3>Source code</h3><p>Explore, learn from and build the project yourself.</p><div class="file-meta"><span>Android + desktop</span><span>Documentation included</span></div><a class="button secondary download-link" data-release="source" aria-disabled="true">View on GitHub</a><details><summary>What's included</summary><p>Android Gradle project, desktop Node.js application, MIT license and dependency notices, build instructions and release checklist.</p></details></article>
+</div><div class="release-links"><a data-release="releases" aria-disabled="true">Release notes</a><a data-release="checksums" aria-disabled="true">SHA-256 checksums</a></div><p class="fine center">Preview installer is unsigned. Before a stable public release: device testing and final dependency/asset license review are pending.</p></div></section>
+<section class="section container faq" id="faq"><div class="section-intro"><p class="eyebrow">HELP &amp; ANSWERS</p><h2>Good to know.</h2></div><div class="faq-list">
+<details><summary>Is FlashCard ProMax free?</summary><p>Yes. The project is distributed under the MIT license, with third-party notices. There is no required paid account or hosted subscription.</p></details>
+<details><summary>Does it only support Japanese?</summary><p>No. Desktop offers 71 built-in languages and 101 locale options, while Android language availability depends on the installed speech engine. All languages use the core flashcard tools; Japanese has additional writing and reading features. See the searchable language list above.</p></details>
+<details><summary>Will my flashcards be published online?</summary><p>No public deck publishing is included. Your local library stays on your device. Optional paired synchronization exchanges data with your own computer; speech services and remote image links may use internet services.</p></details>
+<details><summary>How do I keep my study data safe?</summary><p>Export a backup regularly, especially before installing a new version. The public Android app has a new application ID and installs separately from the earlier private edition.</p></details>
+<details><summary>Can I contribute?</summary><p>Yes. The source and contribution documentation are intended for GitHub. Links will activate when the maintainer configures the repository and publishes the release.</p></details>
+</div></section>
+</main>
+<footer><div class="container footer-inner"><div><a href="#home" class="brand"><img src="./assets/logo.webp" alt="" width="36" height="36"><span>FlashCard <b>ProMax</b></span></a><p>Developed and maintained by Kartickeeyaan M.</p></div><div class="footer-links"><a href="#downloads">Downloads</a><a data-release="source" aria-disabled="true">GitHub</a><a href="./LICENSE.txt">MIT license</a></div></div><div class="container attribution">Adapted from the open-source Loopky project. Original copyright and license notices retained.</div></footer>
+</body></html>
