@@ -1,0 +1,20 @@
+{
+  "name": "flashcard-promax-desktop",
+  "version": "1.0.2",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "lan": "node server.mjs --lan",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "kuromoji": "0.1.2",
+    "wanakana": "5.3.1"
+  },
+  "license": "MIT",
+  "author": "Kartickeeyaan M"
+}

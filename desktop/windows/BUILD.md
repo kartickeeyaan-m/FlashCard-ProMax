@@ -1,0 +1,6 @@
+# Windows x64 installer build
+Requirements: Node.js 24, Go 1.25.5, NSIS 3.x, and a Windows or Linux host. Source code is available in windows/launcher and installer.nsi. The desktop backend remains the same application; the GUI launcher is a small native Windows executable which opens Chrome/Edge app mode and starts the bundled Node.js service without a console.
+
+Run `npm ci` and `npm test` from desktop/. Download Node.js **v24.24.0 win-x64 node.exe** from https://nodejs.org/dist/v24.24.0/win-x64/node.exe and validate its SHA-256 against https://nodejs.org/dist/v24.24.0/SHASUMS256.txt (expected 48d1892809ac34d21aed7b21b3fbf6d6a4273b34a6637215e02f2d8fcefcb38e). Include the matching Node LICENSE from https://github.com/nodejs/node/blob/v24.24.0/LICENSE. Build the launcher using Go with GOOS=windows, GOARCH=amd64, CGO_ENABLED=0, and `go build -buildvcs=false -trimpath -ldflags="-s -w -H=windowsgui"` in windows/launcher.
+
+Prepare the staging folder exactly as described in build-installer.ps1, or run that script on Windows with Go and NSIS installed. Preserve all license files. The supplied NSIS script compiles the installer from this layout. Sign with Authenticode if you have a trusted code-signing certificate; do not publish credentials. The current candidate is unsigned and must be tested on actual Windows before making a full release.

@@ -1,0 +1,39 @@
+# Secrets and signing assets
+.env
+.env.*
+!.env.example
+local.properties
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+signing/
+password.txt
+# Personal data and backups
+/desktop/data/
+/data/
+/desktop/backups/
+/backups/
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+*.db
+*.db-wal
+*.db-shm
+# Generated artifacts
+.gradle/
+.kotlin/
+.idea/
+node_modules/
+build/
+dist/
+*.apk
+*.aab
+*.idsig
+*.zip
+.DS_Store
+
+# Windows release binaries
+*.exe
+/desktop/windows/stage/

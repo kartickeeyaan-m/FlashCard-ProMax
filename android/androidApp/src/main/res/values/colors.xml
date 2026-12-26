@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Brand colours the platform needs before Compose is running (launcher icon, splash window).
+  These mirror LoopkyLightColors — keep the two in step.
+-->
+<resources>
+    <color name="brand_surface">#0A0C09</color>
+    <color name="brand_accent_soft">#1B1F1A</color>
+</resources>

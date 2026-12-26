@@ -1,0 +1,905 @@
+package com.github.jvsena42.loopky.ui.settings
+
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemColors
+import androidx.compose.material3.ListItemDefaults
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.github.jvsena42.loopky.R
+import com.github.jvsena42.loopky.data.unsplash.UNSPLASH_DEVELOPER_URL
+import com.github.jvsena42.loopky.data.unsplash.UnsplashError
+import com.github.jvsena42.loopky.domain.model.AppTheme
+import com.github.jvsena42.loopky.domain.model.SrsGrade
+import com.github.jvsena42.loopky.presentation.settings.KidsModeViewModel
+import com.github.jvsena42.loopky.presentation.settings.SettingsEffect
+import com.github.jvsena42.loopky.presentation.settings.SettingsErrorMessage
+import com.github.jvsena42.loopky.presentation.settings.SettingsUiState
+import com.github.jvsena42.loopky.presentation.settings.SettingsViewModel
+import com.github.jvsena42.loopky.presentation.settings.UnsplashKeyStatus
+import com.github.jvsena42.loopky.ui.components.LoopkyLoadingScreen
+import com.github.jvsena42.loopky.ui.layout.BringIntoViewClearOfStatusBar
+import com.github.jvsena42.loopky.ui.layout.PaneWidth
+import com.github.jvsena42.loopky.ui.layout.StatusBarScrim
+import com.github.jvsena42.loopky.ui.layout.contentPane
+import com.github.jvsena42.loopky.ui.layout.screenSides
+import com.github.jvsena42.loopky.ui.layout.screenTopBottom
+import com.github.jvsena42.loopky.ui.nav.Routes
+import com.github.jvsena42.loopky.ui.theme.LoopkyTheme
+import com.github.jvsena42.loopky.ui.util.LICENSE_URL
+import com.github.jvsena42.loopky.ui.util.PRIVACY_POLICY_URL
+import com.github.jvsena42.loopky.ui.util.SecureScreen
+import com.github.jvsena42.loopky.ui.util.TERMS_URL
+import com.github.jvsena42.loopky.ui.util.openUrl
+import com.github.jvsena42.loopky.ui.util.rememberAppVersion
+import com.github.jvsena42.loopky.ui.util.truncatedPubky
+import kotlinx.coroutines.flow.collectLatest
+import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
+
+@Composable
+fun SettingsRoute(
+    onBack: () -> Unit = {},
+    onSignedOut: () -> Unit = {},
+    /** Opens the backup menu — from the nag row, and from the sign-out warning. */
+    onBackUpNow: () -> Unit = {},
+    /** Which row to open and focus on arrival — see [Routes.SETTINGS_FOCUS_UNSPLASH]. */
+    focus: String? = null,
+    onOpenBlockedUsers: () -> Unit = {},
+    onOpenSessions: () -> Unit = {},
+) {
+    val context = LocalContext.current
+    val appVersion = rememberAppVersion()
+    val viewModel = koinViewModel<SettingsViewModel> { parametersOf(appVersion) }
+    val kidsModeViewModel = koinViewModel<KidsModeViewModel>()
+    val kidsMode by kidsModeViewModel.state.collectAsStateWithLifecycle()
+
+    val currentSignedOut by rememberUpdatedState(onSignedOut)
+    val clipboard = LocalClipboardManager.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collectLatest { effect ->
+            when (effect) {
+                SettingsEffect.SignedOut -> currentSignedOut()
+                is SettingsEffect.CopyToClipboard -> clipboard.setText(AnnotatedString(effect.text))
+                is SettingsEffect.ShowError -> Toast.makeText(
+                    context,
+                    when (effect.message) {
+                        SettingsErrorMessage.StudySettingsNotSaved -> R.string.settings_study_save_failed
+                        SettingsErrorMessage.AccountNotDeleted -> R.string.settings_delete_account_failed
+                    },
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
+        }
+    }
+
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    SettingsScreen(
+        state = state,
+        focusUnsplashKey = focus == Routes.SETTINGS_FOCUS_UNSPLASH,
+        onBack = onBack,
+        onCopyPubkyClick = viewModel::onCopyPubkyClick,
+        onCopyHomeserverClick = viewModel::onCopyHomeserverClick,
+        onShareOnPubkyChange = viewModel::onShareOnPubkyChange,
+        onBlockedUsersClick = onOpenBlockedUsers,
+        onSessionsClick = onOpenSessions,
+        onThemeModeChange = viewModel::onThemeModeChange,
+        onNewCardsGoalChange = viewModel::onNewCardsGoalChange,
+        onListenSpeedChange = viewModel::onListenSpeedChange,
+        onIntervalChange = viewModel::onIntervalChange,
+        onSaveUnsplashKey = viewModel::onSaveUnsplashKey,
+        onRemoveUnsplashKey = viewModel::onRemoveUnsplashKey,
+        onUnsplashKeyErrorDismissed = viewModel::onUnsplashKeyErrorDismissed,
+        onGetUnsplashKeyClick = { context.openUrl(UNSPLASH_DEVELOPER_URL) },
+        onTermsClick = {},
+        onPrivacyPolicyClick = {},
+        onLicenseClick = {},
+        onSignOutClick = viewModel::onSignOutClick,
+        onConfirmSignOutWithoutBackup = viewModel::onConfirmSignOutWithoutBackup,
+        onDismissSignOutWarning = viewModel::onDismissSignOutWarning,
+        onBackUpNow = onBackUpNow,
+        onDeleteAccountClick = viewModel::onDeleteAccountClick,
+        onConfirmDeleteAccount = viewModel::onConfirmDeleteAccount,
+        onDeleteAccountDismissed = viewModel::onDeleteAccountDismissed,
+        onDeletePubkyAppChange = viewModel::onDeletePubkyAppChange,
+        kidsModeOn = kidsMode.isOn,
+        onKidsModeToggle = kidsModeViewModel::onToggle,
+    )
+    kidsMode.pinEntry?.let { entry ->
+        KidsPinSheet(
+            entry = entry,
+            onPinEntered = kidsModeViewModel::onPinEntered,
+            onDismiss = kidsModeViewModel::onDismiss,
+        )
+    }
+}
+
+@Suppress("LongParameterList", "LongMethod") // One screen; the sections read top-to-bottom.
+@Composable
+private fun SettingsScreen(
+    state: SettingsUiState,
+    focusUnsplashKey: Boolean,
+    onBack: () -> Unit,
+    onCopyPubkyClick: () -> Unit,
+    onCopyHomeserverClick: () -> Unit,
+    onShareOnPubkyChange: (Boolean) -> Unit,
+    onBlockedUsersClick: () -> Unit,
+    onSessionsClick: () -> Unit,
+    onThemeModeChange: (AppTheme) -> Unit,
+    onNewCardsGoalChange: (Int) -> Unit,
+    onListenSpeedChange: (Float) -> Unit,
+    onIntervalChange: (SrsGrade, Int) -> Unit,
+    onSaveUnsplashKey: (String) -> Unit,
+    onRemoveUnsplashKey: () -> Unit,
+    onUnsplashKeyErrorDismissed: () -> Unit,
+    onGetUnsplashKeyClick: () -> Unit,
+    onTermsClick: () -> Unit,
+    onPrivacyPolicyClick: () -> Unit,
+    onLicenseClick: () -> Unit,
+    onSignOutClick: () -> Unit,
+    onConfirmSignOutWithoutBackup: () -> Unit,
+    onDismissSignOutWarning: () -> Unit,
+    onBackUpNow: () -> Unit,
+    onDeleteAccountClick: () -> Unit,
+    onConfirmDeleteAccount: () -> Unit,
+    onDeleteAccountDismissed: () -> Unit,
+    onDeletePubkyAppChange: (Boolean) -> Unit,
+    kidsModeOn: Boolean = false,
+    onKidsModeToggle: () -> Unit = {},
+) {
+    val colors = LoopkyTheme.colors
+    var showSignOutDialog by remember { mutableStateOf(false) }
+
+    // The access key is a credential, and this is the one screen that puts a field for it on
+    // display. Release builds refuse screenshots and screen recording while it is open.
+    SecureScreen()
+
+    if (state.isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(colors.surfacePrimary),
+        ) {
+            LoopkyLoadingScreen(message = stringResource(R.string.settings_loading))
+        }
+        return
+    }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        BringIntoViewClearOfStatusBar {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(colors.surfacePrimary)
+                    .windowInsetsPadding(WindowInsets.screenSides)
+                    // Without this the scroll container keeps its full height behind the keyboard, and
+                    // the Unsplash key editor's Save button is unreachable while the user is typing into
+                    // the field right above it.
+                    .imePadding()
+                    .verticalScroll(rememberScrollState())
+                    .windowInsetsPadding(WindowInsets.screenTopBottom)
+                    // A settings row is a label and its control; at full tablet width the two end up at
+                    // opposite edges and stop reading as one row. See ProfileScreen for why this sits
+                    // after the background rather than before it.
+                    .contentPane(PaneWidth.Reading)
+                    .padding(PaddingValues(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 100.dp)),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                // --- Header: back + title ---
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    FilledIconButton(
+                        onClick = onBack,
+                        modifier = Modifier.size(40.dp),
+                        shape = CircleShape,
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = colors.surfaceCard,
+                            contentColor = colors.foregroundPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.settings_back_content_description),
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.settings_title),
+                        fontSize = 28.sp,
+                        lineHeight = 34.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        color = colors.foregroundPrimary,
+                    )
+                }
+
+                // --- Studying section ---
+                SettingsSectionLabel(text = stringResource(R.string.settings_section_studying))
+                StudySettingsSection(
+                    settings = state.studySettings,
+                    enabled = state.canEditStudySettings,
+                    onGoalChange = onNewCardsGoalChange,
+                    onIntervalChange = onIntervalChange,
+                )
+                ListenSpeedSection(speed = state.listenSpeed, onSpeedChange = onListenSpeedChange)
+
+                // --- Kids mode section ---
+                // The switch never flips on tap: it raises the PIN sheet, and only a PIN moves it.
+                SettingsSectionLabel(text = stringResource(R.string.settings_section_kids_mode))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(colors.surfaceSecondary),
+                ) {
+                    SettingsSwitchRow(
+                        label = stringResource(R.string.settings_kids_mode_label),
+                        description = stringResource(R.string.settings_kids_mode_description),
+                        checked = kidsModeOn,
+                        onCheckedChange = { onKidsModeToggle() },
+                        testTag = "settings_kids_mode",
+                    )
+                }
+
+                // --- Appearance section ---
+                SettingsSectionLabel(text = stringResource(R.string.settings_section_appearance))
+                Text("Dark theme is always enabled", color = LoopkyTheme.colors.foregroundSecondary)
+
+                // --- Language section ---
+                SettingsSectionLabel(text = stringResource(R.string.settings_section_language))
+                LanguageSection()
+
+                // --- About section ---
+                SettingsSectionLabel(text = stringResource(R.string.settings_section_about))
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(20.dp))
+                        .background(colors.surfaceSecondary),
+                ) {
+                    SettingsValueRow(
+                        label = stringResource(R.string.settings_app_version_label),
+                        value = state.appVersion.ifBlank { stringResource(R.string.settings_app_version_unknown) },
+                    )
+                    SettingsDivider()
+                    SettingsValueRow(
+                        label = "Maintainer",
+                        value = "Kartickeeyaan M",
+                    )
+                    SettingsDivider()
+                    SettingsValueRow(
+                        label = "Privacy",
+                        value = "Private local library; optional paired Wi-Fi sync",
+                    )
+                    SettingsDivider()
+                    LocalLicenseRow()
+                }
+
+            }
+        }
+        StatusBarScrim(color = colors.surfacePrimary)
+    }
+
+    // --- Delete account confirmation ---
+    DeleteAccountDialog(
+        deletion = state.deletion,
+        holdsOwnKey = state.holdsOwnKey,
+        losesTheOnlyKey = state.deletionLosesTheOnlyKey,
+        onDeletePubkyAppChange = onDeletePubkyAppChange,
+        onConfirm = onConfirmDeleteAccount,
+        onDismiss = onDeleteAccountDismissed,
+    )
+
+    // --- Sign out confirmation ---
+    if (showSignOutDialog) {
+        AlertDialog(
+            onDismissRequest = { showSignOutDialog = false },
+            // AlertDialog is a separate window: without this its tags are invisible to journeys.
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
+            containerColor = colors.surfaceCard,
+            title = {
+                Text(
+                    text = stringResource(R.string.settings_sign_out_dialog_title),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = colors.foregroundPrimary,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_sign_out_dialog_message),
+                    fontSize = 14.sp,
+                    color = colors.foregroundSecondary,
+                    lineHeight = 20.sp,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showSignOutDialog = false
+                        onSignOutClick()
+                    },
+                    modifier = Modifier.testTag("settings_signout_confirm"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_sign_out),
+                        color = colors.srsAgain,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showSignOutDialog = false }) {
+                    Text(text = stringResource(R.string.settings_cancel), color = colors.foregroundSecondary)
+                }
+            },
+        )
+    }
+
+    // --- Signing out would erase an un-backed-up key ---
+    //
+    // Raised by the repository *refusing* the sign-out, not by the screen checking a flag. That
+    // way a future caller that forgets this dialog fails to sign out rather than silently
+    // destroying the only copy of an identity.
+    state.unbackedUpPubky?.let { pubky ->
+        AlertDialog(
+            onDismissRequest = onDismissSignOutWarning,
+            modifier = Modifier.semantics { testTagsAsResourceId = true },
+            containerColor = colors.surfaceCard,
+            title = {
+                Text(
+                    text = stringResource(R.string.settings_signout_unbacked_title),
+                    modifier = Modifier.testTag("settings_signout_unbacked_title"),
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = colors.foregroundPrimary,
+                )
+            },
+            text = {
+                Text(
+                    text = stringResource(R.string.settings_signout_unbacked_body, pubky.take(PUBKY_PREVIEW_LEN)),
+                    fontSize = 14.sp,
+                    color = colors.foregroundSecondary,
+                    lineHeight = 20.sp,
+                )
+            },
+            // Backing up is the confirm button — it is what almost everyone here should do, and
+            // the destructive option is the quiet one.
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onDismissSignOutWarning()
+                        onBackUpNow()
+                    },
+                    modifier = Modifier.testTag("settings_signout_unbacked_backup"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_signout_unbacked_backup),
+                        color = colors.accentSecondary,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = onConfirmSignOutWithoutBackup,
+                    modifier = Modifier.testTag("settings_signout_unbacked_confirm"),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_signout_unbacked_confirm),
+                        color = colors.srsAgain,
+                    )
+                }
+            },
+        )
+    }
+}
+
+private const val PUBKY_PREVIEW_LEN = 12
+
+/**
+ * The Unsplash access key row: a status line, Set/Replace/Remove, and — while editing — a masked
+ * field plus instructions.
+ *
+ * No key material passes through here beyond what the user is typing. The built-in fallback is
+ * never rendered at all (the status line only admits it exists), a saved key comes back as four
+ * characters via [UnsplashKeyStatus.UserSet], and the draft lives in this composable's own state
+ * rather than in `SettingsUiState` — a secret in a StateFlow is one state dump away from a log.
+ * There is deliberately no reveal toggle.
+ */
+@Suppress("LongParameterList", "LongMethod") // One row with an inline editor; splitting it hides the flow.
+@Composable
+private fun UnsplashKeySection(
+    status: UnsplashKeyStatus,
+    isVerifying: Boolean,
+    error: UnsplashError?,
+    startExpanded: Boolean,
+    onSave: (String) -> Unit,
+    onRemove: () -> Unit,
+    onErrorDismissed: () -> Unit,
+    onGetKey: () -> Unit,
+) {
+    val colors = LoopkyTheme.colors
+    var isEditing by remember { mutableStateOf(startExpanded) }
+    var draft by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+
+    // Arriving from the image sheet's "Add key" means the field is the reason for the trip.
+    LaunchedEffect(startExpanded) {
+        if (startExpanded) focusRequester.requestFocus()
+    }
+    // A successful save is signalled by the status turning UserSet with no error pending.
+    LaunchedEffect(status) {
+        if (status is UnsplashKeyStatus.UserSet) {
+            isEditing = false
+            draft = ""
+        }
+    }
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(colors.surfaceSecondary)
+            .testTag("settings_unsplash_key"),
+    ) {
+        SettingsValueRow(
+            label = stringResource(R.string.settings_unsplash_key_label),
+            value = when (status) {
+                UnsplashKeyStatus.NotSet -> stringResource(R.string.settings_unsplash_key_not_set)
+                UnsplashKeyStatus.UsingBuiltIn -> stringResource(R.string.settings_unsplash_key_built_in)
+                is UnsplashKeyStatus.UserSet ->
+                    stringResource(R.string.settings_unsplash_key_user_set, status.suffix)
+            },
+            trailing = {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (status is UnsplashKeyStatus.UserSet) {
+                        SettingsPillButton(
+                            text = stringResource(R.string.settings_unsplash_key_remove),
+                            onClick = onRemove,
+                            modifier = Modifier.testTag("settings_unsplash_key_remove"),
+                        )
+                    }
+                    if (!isEditing) {
+                        SettingsPillButton(
+                            text = if (status is UnsplashKeyStatus.UserSet) {
+                                stringResource(R.string.settings_unsplash_key_replace)
+                            } else {
+                                stringResource(R.string.settings_unsplash_key_set)
+                            },
+                            onClick = { isEditing = true },
+                            modifier = Modifier.testTag("settings_unsplash_key_edit"),
+                        )
+                    }
+                }
+            },
+        )
+
+        if (isEditing) {
+            SettingsDivider()
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = {
+                        draft = it
+                        if (error != null) onErrorDismissed()
+                    },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .focusRequester(focusRequester)
+                        .testTag("settings_unsplash_key_input"),
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.settings_unsplash_key_placeholder),
+                            color = colors.foregroundMuted,
+                        )
+                    },
+                    singleLine = true,
+                    isError = error != null,
+                    // Masked with no reveal toggle: the point of the field is to accept a key,
+                    // not to display one.
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        autoCorrectEnabled = false,
+                    ),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = colors.accentPrimary,
+                        unfocusedBorderColor = colors.borderSubtle,
+                        cursorColor = colors.accentPrimary,
+                        errorBorderColor = colors.danger,
+                    ),
+                )
+
+                error?.let {
+                    Text(
+                        text = stringResource(it.settingsMessage()),
+                        fontSize = 12.sp,
+                        color = colors.danger,
+                        modifier = Modifier.testTag("settings_unsplash_key_error"),
+                    )
+                }
+
+                Text(
+                    text = stringResource(R.string.settings_unsplash_key_hint),
+                    fontSize = 12.sp,
+                    lineHeight = 16.sp,
+                    color = colors.foregroundMuted,
+                )
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_unsplash_key_get),
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = colors.accentPrimary,
+                        textDecoration = TextDecoration.Underline,
+                        modifier = Modifier
+                            .clickable(onClick = onGetKey)
+                            .testTag("settings_unsplash_key_get"),
+                    )
+                    Spacer(Modifier.weight(1f))
+                    if (isVerifying) {
+                        CircularProgressIndicator(
+                            color = colors.accentPrimary,
+                            strokeWidth = 2.dp,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                    SettingsPillButton(
+                        text = stringResource(R.string.settings_unsplash_key_cancel),
+                        onClick = {
+                            isEditing = false
+                            draft = ""
+                            onErrorDismissed()
+                        },
+                    )
+                    FilledTonalButton(
+                        onClick = { onSave(draft) },
+                        enabled = draft.isNotBlank() && !isVerifying,
+                        modifier = Modifier.testTag("settings_unsplash_key_save"),
+                        shape = RoundedCornerShape(50),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = colors.accentPrimary,
+                            contentColor = colors.foregroundOnAccent,
+                        ),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_unsplash_key_save),
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Why Unsplash refused the key the user just typed. */
+private fun UnsplashError.settingsMessage(): Int = when (this) {
+    UnsplashError.MissingKey -> R.string.settings_unsplash_key_error_missing
+    UnsplashError.InvalidKey -> R.string.settings_unsplash_key_error_invalid
+    UnsplashError.RateLimited -> R.string.settings_unsplash_key_error_rate_limited
+    UnsplashError.Unavailable -> R.string.settings_unsplash_key_error_unavailable
+}
+
+/** The small tonal pill used for row-level actions — same shape as the Copy button above. */
+@Composable
+private fun SettingsPillButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LoopkyTheme.colors
+    FilledTonalButton(
+        onClick = onClick,
+        modifier = modifier,
+        shape = RoundedCornerShape(50),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        colors = ButtonDefaults.filledTonalButtonColors(
+            containerColor = colors.surfaceCard,
+            contentColor = colors.foregroundMuted,
+        ),
+    ) {
+        Text(text = text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Composable
+private fun SettingsSectionLabel(text: String) {
+    Text(
+        text = text,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        color = LoopkyTheme.colors.foregroundMuted,
+    )
+}
+
+/**
+ * A read-only fact about the account, with an optional control beside it.
+ *
+ * The three row shapes here are [ListItem]s tinted rather than hand-built Rows: the component owns
+ * the minimum heights that make a settings list tappable, and the slots are what let the switch row
+ * below become one toggle target instead of a label sitting next to one. The type is still
+ * Loopky's — a slot's own `Text` overrides the list item's default style.
+ */
+@Composable
+private fun SettingsValueRow(
+    label: String,
+    value: String,
+    trailing: @Composable () -> Unit = {},
+) {
+    val colors = LoopkyTheme.colors
+    ListItem(
+        overlineContent = {
+            Text(
+                text = label,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.W500,
+                color = colors.foregroundMuted,
+            )
+        },
+        headlineContent = {
+            Text(
+                text = value,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.foregroundPrimary,
+            )
+        },
+        trailingContent = trailing,
+        colors = settingsRowColors(),
+    )
+}
+
+/** Transparent, so the section's own rounded background shows through every row in it. */
+@Composable
+internal fun settingsRowColors(): ListItemColors = ListItemDefaults.colors(
+    containerColor = Color.Transparent,
+)
+
+/**
+ * A preference the user toggles. Distinct from [SettingsValueRow] in carrying a description: this
+ * one changes what the app does, and "Share on Pubky" in particular has to say that it governs a
+ * *post*, not who can see the deck — published decks are public either way (spec §11).
+ */
+@Composable
+private fun SettingsSwitchRow(
+    label: String,
+    description: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    testTag: String,
+) {
+    val colors = LoopkyTheme.colors
+    ListItem(
+        headlineContent = {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.SemiBold,
+                color = colors.foregroundPrimary,
+            )
+        },
+        // The whole row toggles, not just the switch at the end of it — which is where a thumb
+        // lands anyway, and what every other settings list on the device does. The switch takes a
+        // null handler so it reports the state and leaves the click to the row.
+        //
+        // The test tag rides the row for the same reason: `toggleable` merges the descendants'
+        // semantics, so a tag left on the switch disappears from `android layout` entirely.
+        modifier = Modifier
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                onValueChange = onCheckedChange,
+            )
+            .testTag(testTag),
+        supportingContent = {
+            Text(
+                text = description,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = colors.foregroundMuted,
+            )
+        },
+        trailingContent = {
+            Switch(
+                checked = checked,
+                onCheckedChange = null,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = colors.surfacePrimary,
+                    checkedTrackColor = colors.accentPrimary,
+                ),
+            )
+        },
+        colors = settingsRowColors(),
+    )
+}
+
+/**
+ * A row that leaves the app. Distinct from [SettingsValueRow], which shows a fact: the trailing
+ * open-in-new glyph is the only signal that a tap here hands the user to a browser.
+ */
+@Composable
+private fun SettingsLinkRow(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colors = LoopkyTheme.colors
+    ListItem(
+        headlineContent = {
+            Text(
+                text = label,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.W500,
+                color = colors.foregroundPrimary,
+            )
+        },
+        modifier = modifier.clickable(onClick = onClick),
+        trailingContent = {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp),
+                tint = colors.foregroundMuted,
+            )
+        },
+        colors = settingsRowColors(),
+    )
+}
+
+@Composable
+private fun SettingsDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = LoopkyTheme.colors.borderSubtle,
+    )
+}
+
+@Preview
+@Composable
+private fun SettingsScreenPreview() {
+    LoopkyTheme {
+        SettingsScreen(
+            state = SettingsUiState(
+                isLoading = false,
+                pubky = "abcdef1234567890abcdef",
+                displayName = "Ada Lovelace",
+                homeserver = "homeserver.pubky.org",
+                appVersion = "1.0.0",
+            ),
+            focusUnsplashKey = false,
+            onBack = {},
+            onCopyPubkyClick = {},
+            onCopyHomeserverClick = {},
+            onShareOnPubkyChange = {},
+            onBlockedUsersClick = {},
+            onSessionsClick = {},
+            onThemeModeChange = {},
+            onNewCardsGoalChange = {},
+            onListenSpeedChange = {},
+            onIntervalChange = { _, _ -> },
+            onSaveUnsplashKey = {},
+            onRemoveUnsplashKey = {},
+            onUnsplashKeyErrorDismissed = {},
+            onGetUnsplashKeyClick = {},
+            onTermsClick = {},
+            onPrivacyPolicyClick = {},
+            onLicenseClick = {},
+            onSignOutClick = {},
+            onConfirmSignOutWithoutBackup = {},
+            onDismissSignOutWarning = {},
+            onBackUpNow = {},
+            onDeleteAccountClick = {},
+            onConfirmDeleteAccount = {},
+            onDeleteAccountDismissed = {},
+            onDeletePubkyAppChange = {},
+        )
+    }
+}
+
+@Composable
+private fun LocalLicenseRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var show by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    SettingsNavRow(
+        label = "Open-source licenses",
+        onClick = { show = true },
+    )
+    if (show) {
+        val text = androidx.compose.runtime.remember(context) {
+            listOf("PROJECT-LICENSE.txt", "KUROMOJI-LICENSE.txt", "KUROMOJI-NOTICE.txt", "DEPENDENCY-NOTICES.txt")
+                .joinToString("\n\n") { name -> context.assets.open(name).bufferedReader().use { it.readText() } }
+        }
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { show = false },
+            title = { Text("Open-source licenses") },
+            text = { Text(text, modifier = Modifier.verticalScroll(rememberScrollState())) },
+            confirmButton = { TextButton(onClick = { show = false }) { Text("Done") } },
+        )
+    }
+}
