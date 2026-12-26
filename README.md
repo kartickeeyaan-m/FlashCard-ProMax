@@ -1,6 +1,10 @@
 <div align="center">
   <img src="docs/screenshots/logo.webp" width="112" alt="FlashCard ProMax logo" />
 
+
+
+
+
   <h1>FlashCard ProMax</h1>
 
   <p><strong>Your words. Your pace. Your private study space.</strong></p>
@@ -47,7 +51,7 @@ FlashCard ProMax combines custom flashcards, spaced review, language practice an
 Experience FlashCard ProMax in action on Android
 and Windows.
 
-docs/assets/showcase.mp4
+https://github.com/user-attachments/assets/8c34b259-2f8b-4f9d-934c-3d17f50e5d2d
 
 ## Features
 
