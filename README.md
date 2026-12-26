@@ -6,8 +6,8 @@ A local-first, multilingual flashcard toolkit, specialized for Japanese language
 
 I started this project because I wanted control over the vocabulary I study, with listening, speaking and typing practice on my phone and laptop. FlashCard ProMax brings those capabilities into a private study workflow, without a required account or public deck publishing.
 
-[![Watch the demo](docs/assets/showcase.mp4)](https://www.youtube.com/watch?v=YOUR_VIDEO_ID)
-
+https://github.com/kartickeeyaan-m/FlashCard-ProMax/issues/1
+[Watch the demo](https://github.com/kartickeeyaan-m/FlashCard-ProMax/raw/main/docs/assets/showcase.mp4)
 ## Features
 
 - Create and edit custom decks; paste vocabulary or import CSV/TSV, with optional front and back images.
